@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extraction Evaluation Exam - 血统评定考试</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- HTML2Canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* 引入衬线字体，营造学院风/文学风 */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500;700&family=Cinzel:wght@400;700&display=swap');
+
+        :root {
+            --cassell-green: #1a2e1a;
+            --cassell-green-light: #2d4a2d;
+            --cassell-gold: #d4af37; /* 更沉稳的金色 */
+            --cassell-gold-bright: #fbbf24;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background-color: var(--cassell-green);
+            color: #e5e7eb;
+            margin: 0;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 沉浸式背景 */
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* 选用更有质感的暗调图片 */
+            background-image: url('https://images.unsplash.com/photo-1519074069444-1ba4fff66d16?q=80&w=2074&auto=format&fit=crop'); 
+            background-size: cover;
+            background-position: center;
+            filter: blur(8px) brightness(0.35); /* 降低亮度以突出文字 */
+            z-index: -1;
+            transform: scale(1.05);
+        }
+
+        /* 磨砂玻璃容器 - 高级感核心 */
+        .glass-panel {
+            background: rgba(20, 30, 20, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.15); /* 金色微光边框 */
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.6);
+        }
+
+        /* 英文标题字体 */
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* 选项交互 */
+        .option-label {
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .option-label:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: rgba(212, 175, 55, 0.3);
+            transform: translateX(4px);
+        }
+        input[type="radio"]:checked + div {
+            color: var(--cassell-gold-bright);
+        }
+        input[type="radio"]:checked + div .opt-circle {
+            background-color: var(--cassell-gold);
+            color: #000;
+            border-color: var(--cassell-gold);
+        }
+
+        /* 按钮样式 */
+        .btn-gold {
+            background: linear-gradient(135deg, #b8860b 0%, #8b6508 100%);
+            color: #fff;
+            border: 1px solid #d4af37;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+            transition: all 0.3s;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(135deg, #d4af37 0%, #b8860b 100%);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* 装饰性分割线 */
+        .divider-gold {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.5), transparent);
+            margin: 1.5rem 0;
+        }
+
+        /* 动画 */
+        .fade-in { animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+
+        /* 滚动条 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.3); border-radius: 3px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+
+        .watermark {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.2);
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body class="selection:bg-amber-900 selection:text-amber-100">
+
+    <div class="bg-layer"></div>
+    <div class="watermark">制作人：@yuhuai</div>
+
+    <div id="app" class="flex-grow flex flex-col items-center justify-center p-4 min-h-screen">
+        
+        <!-- 1. 欢迎页面 -->
+        <div id="welcome-screen" class="glass-panel w-full max-w-2xl p-10 rounded-xl text-center fade-in relative overflow-hidden">
+            <!-- 装饰纹理 -->
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-amber-600 to-transparent"></div>
+            
+            <div class="mb-6 relative inline-block">
+                <img src="https://p5.itc.cn/q_70/images03/20220119/f30f2a37db2e43619efdbc89fd19e5b7.png" 
+                     alt="Cassell Logo" 
+                     class="w-32 h-32 mx-auto drop-shadow-[0_0_15px_rgba(212,175,55,0.3)] opacity-90">
+            </div>
+
+            <h1 class="font-cinzel text-4xl md:text-5xl font-bold text-amber-500 mb-2 tracking-wider">
+                CASSELL COLLEGE
+            </h1>
+            <p class="text-sm font-cinzel text-amber-700/80 tracking-[0.3em] uppercase mb-6">Execution Dept.</p>
+
+            <div class="divider-gold"></div>
+
+            <h2 class="text-2xl font-bold text-gray-100 mb-2">Extraction Evaluation Exam</h2>
+            <h3 class="text-xl text-gray-400 font-light italic mb-8">血统评定考试 · 入学资格测试</h3>
+
+            <div class="text-left bg-black/30 rounded-lg p-6 mb-8 border border-white/5">
+                <p class="text-amber-500 font-bold mb-3 flex items-center">
+                    <i class="fas fa-exclamation-circle mr-2"></i> 考试须知 / Instructions
+                </p>
+                <ul class="text-sm text-gray-300 space-y-2 list-none">
+                    <li class="flex items-start"><span class="text-amber-600 mr-2">❖</span> <strong>题量：</strong> 本卷共 20 道选择题，满分 100 分。</li>
+                    <li class="flex items-start"><span class="text-amber-600 mr-2">❖</span> <strong>难度：</strong> 试题库包含普通、进阶及困难级别，系统将自动抽取。</li>
+                    <li class="flex items-start"><span class="text-amber-600 mr-2">❖</span> <strong>计时：</strong> 考试全程计时，用时将计入最终评定报告。</li>
+                    <li class="flex items-start"><span class="text-amber-600 mr-2">❖</span> <strong>警告：</strong> 请诚实作答。诺玛（NORMA）正在监控此次连接。</li>
+                </ul>
+            </div>
+
+            <div class="max-w-md mx-auto space-y-4">
+                <input type="text" id="student-id" placeholder="输入您的代号或ID (选填)" 
+                    class="w-full bg-black/40 border border-gray-600 rounded px-4 py-3 text-white text-center placeholder-gray-500 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all font-mono">
+                
+                <button onclick="startExam()" class="btn-gold w-full py-3 px-6 rounded font-bold tracking-widest uppercase text-lg flex items-center justify-center gap-2">
+                    <i class="fas fa-pen-nib"></i> 开始评定
+                </button>
+            </div>
+            
+            <p class="mt-6 text-xs text-gray-600 font-mono">CC1000 EXPRESS · ACCESS GRANTED</p>
+        </div>
+
+        <!-- 2. 考试页面 -->
+        <div id="exam-screen" class="hidden w-full max-w-4xl fade-in pb-12">
+            <!-- 顶部栏 -->
+            <div class="glass-panel rounded-lg p-4 mb-8 flex flex-col md:flex-row justify-between items-center sticky top-4 z-40 border-t-0 border-x-0 border-b border-amber-500/30">
+                <div class="flex items-center gap-4 mb-2 md:mb-0">
+                    <img src="https://p5.itc.cn/q_70/images03/20220119/f30f2a37db2e43619efdbc89fd19e5b7.png" alt="Logo" class="w-10 h-10 opacity-80">
+                    <div class="text-left">
+                        <h1 class="font-cinzel text-xl font-bold text-amber-500 leading-none">CASSELL COLLEGE</h1>
+                        <span class="text-xs text-gray-400 uppercase tracking-wider">Evaluation in Progress</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs text-gray-400 uppercase">Elapsed Time</span>
+                    <div class="font-mono text-xl text-green-400 bg-black/40 px-3 py-1 rounded border border-green-900 shadow-inner min-w-[80px] text-center">
+                        <i class="fas fa-clock mr-2 text-sm"></i><span id="timer">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 题目容器 -->
+            <div id="questions-container" class="space-y-8">
+                <!-- JS 注入题目 -->
+            </div>
+
+            <!-- 提交区 -->
+            <div class="mt-12 text-center">
+                <button onclick="submitExam()" class="btn-gold py-4 px-16 rounded-full text-xl font-bold shadow-[0_0_20px_rgba(212,175,55,0.2)] hover:shadow-[0_0_30px_rgba(212,175,55,0.4)] transition transform hover:scale-105">
+                    提交试卷 / SUBMIT
+                </button>
+                <p class="mt-4 text-xs text-gray-500">提交后将自动锁定试卷并生成评估报告</p>
+            </div>
+        </div>
+
+        <!-- 3. 结果页面 -->
+        <div id="result-screen" class="hidden w-full max-w-xl fade-in flex flex-col items-center">
+            
+            <!-- 成绩单卡片 (截图区域) -->
+            <div id="result-card" class="glass-panel w-full p-0 rounded-xl overflow-hidden relative mb-6">
+                <!-- 顶部色条 -->
+                <div class="h-2 w-full bg-gradient-to-r from-green-900 via-amber-500 to-green-900"></div>
+                
+                <div class="p-8 text-center relative">
+                    <!-- 水印背景 -->
+                    <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+                         <img src="https://p5.itc.cn/q_70/images03/20220119/f30f2a37db2e43619efdbc89fd19e5b7.png" class="w-64 h-64">
+                    </div>
+
+                    <h2 class="font-cinzel text-3xl font-bold text-amber-500 mb-1 tracking-widest">CASSELL COLLEGE</h2>
+                    <div class="text-[10px] text-amber-700 uppercase tracking-[0.4em] mb-6">Official Transcript</div>
+
+                    <img src="https://p5.itc.cn/q_70/images03/20220119/f30f2a37db2e43619efdbc89fd19e5b7.png" alt="Logo" class="w-20 h-20 mx-auto mb-4 drop-shadow-lg">
+                    
+                    <h3 class="text-xl font-bold text-white mb-8 border-b border-white/10 pb-4 inline-block px-8">血统评定报告</h3>
+
+                    <div class="grid grid-cols-2 gap-4 mb-8 text-left max-w-xs mx-auto">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase">Subject ID</p>
+                            <p id="result-name" class="font-mono text-white text-lg truncate">UNKNOWN</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-gray-500 uppercase">Exam Date</p>
+                            <p id="exam-date" class="font-mono text-gray-300 text-sm">2023.10.01</p>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-center items-center gap-8 mb-8">
+                        <div class="text-center">
+                            <p class="text-xs text-gray-500 mb-1">FINAL SCORE</p>
+                            <div class="text-5xl font-bold text-white" id="result-score">0</div>
+                        </div>
+                        <div class="w-px h-12 bg-white/10"></div>
+                        <div class="text-center">
+                            <p class="text-xs text-gray-500 mb-1">DURATION</p>
+                            <div class="text-2xl font-mono text-green-400 mt-2" id="result-time">00:00</div>
+                        </div>
+                    </div>
+
+                    <!-- 评级印章 -->
+                    <div class="relative inline-block mb-8">
+                        <div class="w-32 h-32 border-4 border-double border-amber-600/60 rounded-full flex items-center justify-center bg-black/20 backdrop-blur-sm relative z-10">
+                            <span id="result-grade" class="font-cinzel text-6xl font-bold text-amber-500 drop-shadow-[0_0_10px_rgba(251,191,36,0.5)]">S</span>
+                        </div>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-1 bg-amber-600/30 -rotate-45 z-0"></div>
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-40 h-1 bg-amber-600/30 rotate-45 z-0"></div>
+                        <p class="mt-2 text-xs text-amber-700 font-bold uppercase tracking-widest">Class Rank</p>
+                    </div>
+
+                    <div class="bg-gradient-to-r from-transparent via-white/5 to-transparent p-4 rounded-lg">
+                        <p class="text-xs text-amber-600 font-bold mb-2 uppercase">Evaluator's Comment</p>
+                        <p id="result-comment" class="text-sm text-gray-300 italic font-serif leading-relaxed">
+                            评语加载中...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 静态水印 (仅存图可见) -->
+                <div class="bg-black/40 py-2 text-center border-t border-white/5">
+                    <p class="text-[10px] text-gray-600 font-mono">AUTHORIZED BY NORMA • PRODUCER: @yuhuai</p>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="flex flex-col sm:flex-row gap-4 w-full px-4 sm:px-0">
+                <button onclick="downloadResult()" class="flex-1 bg-gray-700 hover:bg-gray-600 text-white py-3 rounded-lg border border-gray-600 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-download"></i> 保存为档案图片
+                </button>
+                <button onclick="location.reload()" class="flex-1 bg-green-800 hover:bg-green-700 text-white py-3 rounded-lg border border-green-700 transition flex items-center justify-center gap-2">
+                    <i class="fas fa-redo"></i> 重新测试
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. 数据处理核心 (Robust Parsing) ---
+        const rawDataString = `
+1.路明非英文名全名（Ricardo·M·Lu）中，M的含义是？A. Middle B. Michael C. Marco D. 不知道 答案：【不知道】
+2.路明非最擅长的游戏是什么？A. 英雄联盟 B. 星际争霸 C. 魔兽争霸 D. 刀塔2 答案：【星际争霸】
+3.路明非擅长的实战技能（不包括言灵外挂）是？A. 近身格斗 B. 柔术 C. 射击 D. 刀术 答案：【射击】
+4.路明非QQ小号的ID是？A. 夕阳的刻痕 B. 寂寞的贪吃蛇 C. 非非 D. 孤独的旅人 答案：【夕阳的刻痕】
+5.路明非的表弟路鸣泽经常和路明非小号打招呼的内容是？A. 夕阳，你上来啦？ B. 夕阳，打星际吗？ C. 哥，你在吗？ D. 你怎么又不回我 答案：【夕阳，你上来啦？】
+6.路明非的父亲和母亲（路麟城和乔薇妮）的血统分别是？A. A级；S级 B. S级；S级 C. S级；A级 D. A级；A级 答案：【S级；S级】
+7.路明非的导师是？A. 曼施坦因教授 B. 施耐德教授 C. 曼斯教授 D. 古德里安教授 答案：【古德里安教授】
+8.下面哪个不是小魔鬼路鸣泽给路明非的作弊代码？A. Black sheep wall B. Show me the flowers C. Give me the power D. Something for nothing 答案：【Give me the power】
+9.楚子航被大地与山之王耶梦加得盯上的原因是他身上存在？A. 奥丁的烙印 B. 耶梦加得的茧 C. 炼金矩阵 D. 黑王的气息 答案：【奥丁的烙印】
+10.楚子航血统纯度高，以至于看似“超A级”的原因是他掌握了？A. 侧写 B. 爆血 C. 龙化 D. 炼金武器 答案：【爆血】
+11.*爆血作为禁忌之术，它的作用是？A. 提高人体中龙族血统比例 B. 修改人体中龙族基因 C. 提高临界血限 D. 强化人体中的人类血统 答案：【提高人体中龙族血统比例】
+12.**当使用爆血跨过临界血限后，混血种会？A. 直接死去 B. 变得更强 C. 变为死侍 D. 变成纯血龙类 答案：【变为死侍】
+13.楚子航在游乐园最喜欢的项目是？A. 旋转木马 B. 玩具总动员疯狂游戏屋 C. 中庭之蛇 D. 小熊维尼和他的朋友们 答案：【小熊维尼和他的朋友们】
+14.楚子航曾学院论坛发布了Aspasia餐馆订餐的悬赏，他用来交换的是？A. 一个承诺 B. 村雨 C. 一个月诺顿馆使用权 D. 布加迪威龙 答案：【一个承诺】
+15.楚子航为母亲准备睡前牛奶的标准是？A. 加一块方糖，不加热 B. 加一块方糖，加热五分钟 C. 什么都不加，加热三分钟 D. 加入蜂蜜，搅拌均匀 答案：【加一块方糖，加热五分钟】
+16.楚子航三分钟洗澡的标准是？A. 一分钟冷水，一分钟热水，一分钟冷水 B. 三分钟滚烫的热水 C. 一分钟热水，一分钟冷水，一分钟温水 D. 一分钟温水，一分钟冷水，一分钟热水 答案：【一分钟热水，一分钟冷水，一分钟温水】
+17.楚子航和夏弥曾经约会的三个地方不包括？A. 电影院 B. 咖啡店 C. 水族馆 D. 摩天轮 答案：【咖啡店】
+18.楚子航和夏弥的言灵融合形态是？A. 黑日 B. 风暴角 C. 湿婆业舞 D. 火龙卷 答案：【火龙卷】
+19.楚子航的导师是？A. 施耐德教授 B. 古德里安教授 C. 曼施坦因教授 D. 曼斯教授 答案：【施耐德教授】
+20.楚子航杀死耶梦加得的武器是什么？A. 炼金折刀 B. 天羽羽斩和布都御魂 C. 蜘蛛切和童子切 D. 村雨 答案：【炼金折刀】
+21.*楚子航曾多次作为主要核心执行专员参加卡塞尔学院的任务，不包括？A. 龙渊计划爆破神葬所 B. 前往润德大厦夺回资料 C. 北京地铁能力波动屠龙行动 D. 三峡水库击杀龙王诺顿 答案：【三峡水库击杀龙王诺顿】
+22.楚子航有很多习惯，下面哪一个不是？A. 戴美瞳 B. 给妈妈写邮件 C. 擦拭村雨上的血迹 D. 靠墙站立 答案：【擦拭村雨上的血迹】
+23.**楚子航执行过很多单人任务，下面哪个是他没干过的？A. 伪装成孕妇 B. 因为难度太大而主动放弃任务 C. 把死侍吊死在市政厅前 D. 炸平一座建筑 答案：【因为难度太大而主动放弃任务】
+24.校董会曾为了审判楚子航而举办听证会，昂热为了掩盖楚子航的危险血统做了什么？A. 杀死前来取样的人员 B. 给楚子航注射龙类血清 C. 利用恺撒威胁校董会 D. 给楚子航全身换血 答案：【给楚子航全身换血】
+25.下面谁不是狮心会成员？A. 路明非 B. 苏茜 C. 兰斯洛特 D. 夏弥 答案：【路明非】
+26.*下面谁不属于复仇者？A. 源稚女 B. 源稚生 C. 楚子航 D. 昂热 答案：【源稚生】
+27.**下面谁在任务中曾伪装成孕妇？A. 芬格尔 B. 陈墨瞳 C. 楚子航 D. 路明非 答案：【楚子航】
+28.*恺撒·加图索的母亲姓氏是？A. 古尔薇格 B. 洛朗 C. 赛尔玛 D. 伊邪那美 答案：【古尔薇格】
+29.恺撒常用的热武器是？A. 炼金左轮 B. 沙漠之鹰 C. 雷明顿M700 D. 手持加特林 答案：【沙漠之鹰】
+30.恺撒常用的冷武器是？A. 亚特坎长刀 B. 奥古斯都 C. 狄克推多 D. 昆古尼尔 答案：【狄克推多】
+31.恺撒爆血后的言灵名称是？A. 吸血镰 B. 莱茵 C. 风王之瞳 D. 蛇 答案：【吸血镰】
+32.加图索家的秘书帕西的冷武器是？A. 亚特坎长刀 B. 昆古尼尔 C. 狄克推多 D. 奥古斯都 答案：【奥古斯都】
+33.加图索家的秘书帕西言灵是？A. 刹那 B. 时间零 C. 无尘之地 D. 剑御 答案：【无尘之地】
+34.*恺撒在北京琉璃厂的羊肠胡同里遇到并向其购买嫁衣等物品的卖家是？A. 林凤隆 B. 黑太子 C. 邵公子 D. 苏恩曦 答案：【林凤隆】
+35.下面谁有猎人的身份？A. 芬格尔 B. 楚子航 C. 路明非 D. 恺撒·加图索 答案：【恺撒·加图索】
+36.谁说自己是正义的朋友？A. 恺撒 B. 楚子航 C. 路明非 D. 源稚生 答案：【恺撒】
+37.恺撒曾和苏茜进行过一次交易，交易内容是恺撒在听证会上支持楚子航，而苏茜给恺撒的条件是？A. 劝诺诺答应他的求婚 B. “爆血”秘术 C. 贤者之石 D. 狮心会机密 答案：【“爆血”秘术】
+38.杀死变成白王的赫尔佐格的武器达摩克利斯之剑是谁提供的？A. 加图索家族 B. 源氏重工 C. 路鸣泽 D. 卡塞尔学院 答案：【加图索家族】
+39.下面谁和他在高天原牛郎店的花名对应正确？A. 楚子航：Kuma B. 路明非：右京·橘 C. 恺撒·加图索：Basara King D. 芬格尔：Sakura 答案：【恺撒·加图索：Basara King】
+40.恺撒、楚子航、路明非三人被日本分部通缉后，选择在高天原牛郎店当牛郎的原因不包括？A. 赚钱 B. 高天原离蛇岐八家很近 C. 路鸣泽的安排 D. 仰慕作为顶级牛郎的风间琉璃 答案：【仰慕作为顶级牛郎的风间琉璃】
+41.下面哪一组不是真正的亲子关系？A. 上杉越和上杉绘梨衣 B. 橘政宗和源稚生 C. 副校长弗拉梅尔和曼施坦因教授 D. 庞贝·加图索和恺撒·加图索 答案：【橘政宗和源稚生】
+42.芬格尔刚进入卡塞尔学院的等级是？A. S级 B. F级 C. A级 D. B级 答案：【A级】
+43.芬格尔的国籍是？A. 法国 B. 美国 C. 中国 D. 德国 答案：【德国】
+44.芬格尔在多年前施耐德教授带领的任务中发生的什么事件中幸存？A. 格陵兰事件 B. 夔门事件 C. 黑天鹅港事件 D. 冰窖入侵 答案：【格陵兰事件】
+45.*芬格尔的隐藏身份是？A. 麦当劳叔叔 B. 肯德基上校 C. 3rd_young_master（三少） D. 纯血龙类 答案：【肯德基上校】
+46.陈墨瞳的能力是？A. 血统压制 B. 灵视 C. 侧写 D. 言灵·先知 答案：【侧写】
+47.陈墨瞳觉醒灵视的时候是？A. 母亲死亡的时候 B. 3E考试的时候 C. 弟弟出生的时候 D. 进入卡塞尔学院的时候 答案：【母亲死亡的时候】
+48.诺诺生日烟花谁放的？A. 恺撒 B. 路明非 C. 苏茜 D. 昂热 答案：【路明非】
+49.源稚生的梦想是？A. 养一只象龟 B. 重振蛇岐八家 C. 送弟弟去上学 D. 去法国卖防晒油 答案：【去法国卖防晒油】
+50.下面哪一个不是源稚生的手下？A. 野田寿 B. 夜叉 C. 矢吹樱 D. 乌鸦 答案：【野田寿】
+51.矢吹樱从什么地方坠落？A. 源氏重工 B. 不知名的塔顶 C. 东京塔 D. 东京天空树 答案：【东京塔】
+52.樱井小暮被谁所杀？A. 王将 B. 源稚生 C. 源稚女 D. 橘政宗 答案：【源稚生】
+53.*在火车上伪装成少女绪方圆接近樱井明，并配合源稚生击杀樱井明的是？A. 路明非 B. 樱井小暮 C. 源稚女 D. 矢吹樱 答案：【矢吹樱】
+54.源稚生和源稚女的血统关系？A. 都是皇血，没什么不同 B. 一个生来为皇，一个生来为鬼 C. 血脉互补 D. 一个必须杀死另一个才能活下去 答案：【都是皇血，没什么不同】
+55.是谁杀死了八岐大蛇？A. 源稚生 B. 王将 C. 源稚女 D. 路明非 答案：【源稚女】
+56.源稚女的身份不包括？A. 极乐馆老板 B. 著名coser（角色扮演者） C. 歌舞伎大师 D. 顶级牛郎 答案：【著名coser（角色扮演者）】
+57.*源稚女表演过的歌舞伎角色不包括？A. 《义经千本樱》静御前 B. 《鸣神》云中绝间姬 C. 《杨贵妃》杨贵妃 D. 《新编古事记》伊邪那美 答案：【《义经千本樱》静御前】
+58.源稚生源稚女幼年生活的地方名叫？A. 高天原 B. 梅津寺町 C. 秋叶原 D. 鹿取小镇 答案：【鹿取小镇】
+59.*蛇岐八家外五家家主中，谁曾对樱井七海说“别继续恨我了！要恨，就恨你遇见我的时候我不是二十五岁吧！”？A. 风魔小太郎 B. 犬山贺 C. 龙马弦一郎 D. 宫本志雄 答案：【风魔小太郎】
+60.路明非等人的日本任务结束后，蛇岐八家最后只有哪个家主活了下来？A. 源稚生 B. 樱井七海 C. 犬山贺 D. 上杉绘梨衣 答案：【樱井七海】
+61.下面谁没有在卡塞尔学院上过学？A. 酒德麻衣 B. 酒德亚纪 C. 宫本志雄 D. 源稚生 答案：【酒德麻衣】
+62.下面哪一个不是猛鬼众的核心人物身份？A. 龙马 B. 王将 C. 影武者 D. 龙王 答案：【影武者】
+63.上杉家主喜欢玩什么游戏？A. 星际争霸 B. 街霸 C. 饿狼传说 D. 拳皇 答案：【街霸】
+64.上杉绘梨衣平常不说话的原因是？A. 言灵危险强大 B. 生来就不会说话 C. 被血统剥夺了语言能力 D. 性格沉默内敛 答案：【言灵危险强大】
+65.**上杉绘梨衣没追过下面哪个动漫？A. 《高达00》 B. 《银魂》 C. 《迪迦·奥特曼》 D. 《刀剑神域》 答案：【《刀剑神域》】
+66.下面哪个不属于上杉绘梨衣的玩具？A. 小黄鸭 B. 轻松熊 C. 芭比娃娃 D. Hello Kitty 答案：【芭比娃娃】
+67.**上杉绘梨衣祖母的姓氏是？A. 陈 B. 橘 C. 路 D. 上杉 答案：【陈】
+68.*上杉绘梨衣因为血统及其不稳定，需要定期注射？A. 古龙血清 B. 死侍胎儿血清 C. 苏恩曦的血液 D. 初代种龙类血液 答案：【死侍胎儿血清】
+69.昂热在日本找到前任影皇上杉越的时候，他正在街头卖什么？A. 章鱼烧 B. 关东煮 C. 拉面 D. 寿司 答案：【拉面】
+70.上杉越的言灵是？A. 审判 B. 时间零 C. 王权 D. 黑日 答案：【黑日】
+71.上杉越的言灵是黑日，它的致命缺点是？A. 释放者背后毫无保护 B. 只能释放一次 C. 会引来大量死侍 D. 释放者会被黑日吞噬 答案：【释放者背后毫无保护】
+72.希尔伯特·让·昂热年轻时读书的大学是？A. 哈佛 B. 剑桥 C. 巴黎大学 D. 牛津 答案：【剑桥】
+73.昂热和伙伴梅涅克·卡塞尔等人在19世纪末创立的组织是？A. 初代狮心会 B. 秘党 C. 长老会 D. 猎人组织 答案：【初代狮心会】
+74.初代狮心会其他成员死去是因为哪一个初代种？A. 李熊 B. 伊邪那岐 C. 赫尔佐格 D. 李雾月 答案：【李雾月】
+75.**昂热在路明非大二那年曾表示，他的言灵·时间零可以将时间延长大约多少倍？A. 50倍 B. 6倍 C. 20倍 D. 100倍 答案：【50倍】
+76.昂热和北美混血种家族领袖汉高曾于1941年12月7日在哪个地点谈判被战争偷袭打断？A. 意大利那不勒斯 B. 苏联列宁格勒 C. 美国珍珠港 D. 德国韦斯特普拉特半岛 答案：【美国珍珠港】
+77.卡塞尔学院的副校长尼古拉斯·弗拉梅尔，他的言灵是？A. 无尘之地 B. 戒律 C. 时间零 D. 冥照 答案：【戒律】
+78.副校长管理运营的学院论坛叫做？A. 守夜人论坛 B. 校董会论坛 C. 猎人论坛 D. 卡塞尔论坛 答案：【守夜人论坛】
+79.卡塞尔学院由谁的名字命名？A. 弗罗斯特·卡塞尔 B. 路山彦·卡塞尔 C. 夏洛子爵·卡塞尔 D. 梅涅克·卡塞尔 答案：【梅涅克·卡塞尔】
+80.卡塞尔学院特快列车的列车号是什么？A. CC1000次 B. C0001次 C. C1000次 D. CC0001次 答案：【CC1000次】
+81.**已知楚子航在本科期间的学号是“AI060143”，可得知卡塞尔学院学号四段式编码规则很可能是？A. 英文名首字母+社团编号+社团序号 B. 血统等级+学段代码+生日+入学序号 C. 学院代码+专业代码+生日+宿舍号 D. 专业代码+班级+年级+班内学号 答案：【血统等级+学段代码+生日+入学序号】
+82.EVA是学院秘书诺玛什么类型的第二人格？A. 战争人格 B. 辅助人格 C. 应急人格 D. 警戒人格 答案：【战争人格】
+83.昂热的折刀材质来源于？A. 奥丁武器昆古尼尔的残骸 B. 黑王尼德霍格的骨骸 C. 卡塞尔的长刀碎片 D. 天羽羽斩和布都御魂 答案：【卡塞尔的长刀碎片】
+84.麻生真在什么地方打工过？A. 源氏重工 B. 牛郎店 C. 甜品店 D. 玩具店 答案：【玩具店】
+85.**高天原牛郎店的一张花票价值多少日元？A. 一千日元 B. 五百日元 C. 一万日元 D. 一百日元 答案：【一千日元】
+86.路明非离开高天原前获得了多少张花票？A. 三百二十张 B. 十万零三百二十张 C. 两百万张 D.零张 答案：【十万零三百二十张】
+87.*下面谁在任务中穿过旗袍？A. 夏弥 B. 陈墨瞳 C. 路明非 D. 零 答案：【路明非】
+88.下面哪个人不属于“老板”的奶妈三人组？A. 苏恩曦 B. 酒德麻衣 C. 零 D. 伊莎贝尔 答案：【伊莎贝尔】
+89.*诺顿的骨骸最后被谁得到？A. “老板” B. 秘党 C. 昂热 D. 北美混血种组织 答案：【“老板”】
+90.**苏恩曦的血液有什么作用？A. 提高血液龙血纯度 B. 把人类转化为混血种 C. 克制古龙血清 D. 消除爆血副作用 答案：【克制古龙血清】
+91.苏恩曦为什么喜欢吃薯片？A. 薯片可以报销 B. 用来戒酒 C. 没钱买其他零食 D. 薯片狂热爱好者 答案：【用来戒酒】
+92.苏恩曦的言灵是？A. 蛇 B. 镜瞳 C. 冥照 D. 天演 答案：【天演】
+93.下面的绰号，谁不属于路明非背后的“奶妈三人组”？A. 红发巫女 B. 长腿 C. 三无妞儿 D. 薯片 答案：【红发巫女】
+94.酒德麻衣的言灵是？A. 刹那 B. 冥照 C. 剑御 D. 时间零 答案：【冥照】
+95.黑天鹅港毁灭是哪一年？A. 1989年 B. 1992年 C. 1991年 D. 1995年 答案：【1991年】
+96.*黑天鹅港毁灭时驶出并沉没在日本海域的船是？A. 列宁号 B. 阿芙乐尔号 C. 斯大林号 D. 雪风号 答案：【列宁号】
+97.*雷娜塔·叶契林的父母死因是什么？A. 自然意外 B. 自杀 C. 病死 D. 他杀 答案：【他杀】
+98.*黑天鹅港毁灭后，零号带着雷娜塔如何经过俄罗斯来到中国？A. 乘坐列宁号 B. 沿着铁轨走过来 C. 乘坐CC1000次特快列车 D. 昂热亲自接过来 答案：【沿着铁轨走过来】
+99.零的言灵是？A. 天演 B. 刹那 C. 镜瞳 D. 无尘之地 答案：【镜瞳】
+100.*龙族初代种的“茧”可以用什么暂时封存？A. 10倍体积的水银 B. 镶有贤者之石的金属箱 C. 龙血血清提取物 D. 零下200度的液氮 答案：【零下200度的液氮】
+101.*关于龙族的古今典籍著作不包括？A. 《言灵序列表》 B. 《冰海残卷》 C. 《龙族谱系学》 D. 《翠玉录》 答案：【《言灵序列表》】
+102.*青铜与火之王诺顿锻造的武器七宗罪只有七把，其中六把是针对四大君主的其他三对，第七把是针对？A. 康斯坦丁 B. 诺顿自己 C. 黑王 D. 诺顿的龙侍 答案：【诺顿自己】
+103.青铜与火之王诺顿的龙侍叫什么名字？A. 李熊 B. 康斯坦丁 C. 参孙 D. 李雾月 答案：【参孙】
+104.*诺顿锻造的“七宗罪”能否被混血种拔出，本质上取决于？A. 言灵的类型 B. 与武器的共鸣 C. 力气 D. 龙族血统纯度 答案：【龙族血统纯度】
+105.下面哪一个身份和其他三个身份不属于同一个人？A. 邦达列夫 B. 橘政宗 C. 赫尔佐格 D. 王将 答案：【邦达列夫】
+106.通古斯大爆炸是由什么言灵引发的？A. 烛龙 B. 莱茵 C. 湿婆业舞 D. 君焰 答案：【莱茵】
+107.叶胜的言灵是？A. 冥照 B. 天演 C. 蛇 D. 刹那 答案：【蛇】
+108.犬山贺的言灵是？A. 刹那 B. 时间零 C. 王权 D. 圣裁 答案：【刹那】
+109.风间琉璃的言灵是？A. 审判 B. 黑日 C. 镜瞳 D. 梦貘 答案：【梦貘】
+110.下面哪件事情是小魔鬼路鸣泽做不到的？A. 女装 B. 改变已经发生的事情 C. 杀死初代种龙王 D. 改写他人血统 答案：【改变已经发生的事情】
+111.下面谁的生日不在12月25日？A. 源稚生和源稚女 B. 上杉绘梨衣 C. 夏弥 D. 零 答案：【夏弥】
+112.*龙族四大君主中，每个王座上都是双生子，每一对双生子中？A. 真正掌握力量的一者反而有巨大的弱点 B. 二者必须合体才能成为完全体 C. 一者是另一者的影子 D. 二者力量均等 答案：【真正掌握力量的一者反而有巨大的弱点】
+113.*纯血龙类强化血统的办法是？A. 多吃混血种 B. 从自己体内提取贤者之石 C. 吞噬血统纯度高的混血种 D. 融合其它纯血龙类的血 答案：【融合其它纯血龙类的血】
+114.*龙族谱系学中，关于四大君主，下面哪一个说法是没有依据的？A. 四大君主的四个元素是地水火风 B. 四大君主的母亲是白王 C. 黑王诞生了四大君主 D. 四大君主是四对双生子 答案：【四大君主的母亲是白王】
+115.*龙族谱系学中，关于黑王和白王的关系，下面哪一个说法是不靠谱的？A. 黑王创造了白王 B. 黑王成功镇压了叛乱 C. 黑王和白王是夫妻关系 D. 白王曾携三分之一的龙族叛乱 答案：【黑王和白王是夫妻关系】
+116.*炼金术和言灵是龙族科技的两大支柱，下面哪一个说法是错误的？A. 贤者之石是运用言灵术制作产生的 B. “灵视”是龙族血裔精神与龙文的共鸣 C. 纯净的精神元素是第五种元素 D. 龙王诺顿是四大君主中炼金术最强的一位 答案：【贤者之石是运用言灵术制作产生的】
+117.*北京地铁站都市传说中提到有隐藏的站点，得到进入隐藏站点地铁卡的方式是？A. 带着编号001的地铁卡，将地铁坐到底 B. 带着一副德州扑克 C. 将地铁卡镀金，从终点站沿着轨道步行往里走 D. 在一线和环线上的每个地铁站进出，并刷同一张地铁卡 答案：【在一线和环线上的每个地铁站进出，并刷同一张地铁卡】
+118.楚子航答应路明非，在恺撒和诺诺结婚当天，他会帮助路明非？A. 带走诺诺 B. 打断婚车车轴 C. 把路明非藏在车子后座 D. 带走恺撒 答案：【打断婚车车轴】
+119.谁不是情侣或者互相喜欢的关系但大家都希望他们两位结婚？A. 陈雯雯和赵孟华 B. 酒德亚纪和叶胜 C. 高穆和万博倩 D. 江南和赫尔佐格 答案：【高穆和万博倩】
+120.**路明非初吻给了谁？A. 酒德麻衣 B. 诺诺 C. 上杉绘梨衣 D. 零 答案：【酒德麻衣】
+121.北美混血种家族领袖汉高的言灵是？A. 圣裁 B. 刹那 C. 无尘之地 D. 镜瞳 答案：【圣裁】
+`;
+
+        const db = {
+            all: [],
+            simple: [],
+            medium: [],
+            hard: []
+        };
+        const KEY_CHARACTERS = ["路明非", "楚子航", "恺撒", "诺诺", "绘梨衣", "源稚生", "昂热", "芬格尔"];
+
+        function parseDatabase() {
+            const lines = rawDataString.trim().split('\n');
+            
+            lines.forEach(line => {
+                try {
+                    // 正则匹配：ID. 题干 答案：【...】
+                    // 使用 [\s\S] 来匹配所有字符，但这里是一行行处理的
+                    const qBodyMatch = line.match(/^(\d+)\.([\s\S]+?)答案：【(.+?)】$/);
+                    if (!qBodyMatch) return;
+
+                    let rawContent = qBodyMatch[2].trim();
+                    const correct = qBodyMatch[3].trim();
+                    const id = parseInt(qBodyMatch[1]);
+
+                    // 难度判定
+                    let diff = 0; // 0=Simple
+                    if (rawContent.startsWith('**')) { diff = 2; rawContent = rawContent.substring(2).trim(); }
+                    else if (rawContent.startsWith('*')) { diff = 1; rawContent = rawContent.substring(1).trim(); }
+
+                    // 分割选项：假设格式是 A. xxx B. xxx
+                    const parts = rawContent.split(/[A-D]\.\s*/);
+                    const questionText = parts[0].trim();
+                    const options = parts.slice(1).map(o => o.trim());
+
+                    if (options.length !== 4) return;
+
+                    // 提取标签
+                    const tags = KEY_CHARACTERS.filter(char => questionText.includes(char));
+
+                    const qObj = { id, text: questionText, options, correct, diff, tags };
+                    
+                    db.all.push(qObj);
+                    if (diff === 2) db.hard.push(qObj);
+                    else if (diff === 1) db.medium.push(qObj);
+                    else db.simple.push(qObj);
+
+                } catch (e) {
+                    console.error("Parse error:", line);
+                }
+            });
+            console.log("DB Loaded:", db.simple.length, db.medium.length, db.hard.length);
+        }
+
+        // --- 2. 考试逻辑 ---
+        let currentQuestions = [];
+        let startTime = 0;
+        let timerInterval;
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function drawQuestions() {
+            const selected = [];
+            const tagCounts = {};
+
+            function pick(pool, count) {
+                const shuffled = shuffle([...pool]);
+                let picked = 0;
+                for (let q of shuffled) {
+                    if (picked >= count) break;
+                    
+                    // 避免同一个人出现超过3次
+                    const overload = q.tags.some(t => (tagCounts[t] || 0) >= 3);
+                    if (!overload) {
+                        selected.push(q);
+                        q.tags.forEach(t => tagCounts[t] = (tagCounts[t] || 0) + 1);
+                        picked++;
+                    }
+                }
+                // 补齐
+                if (picked < count) {
+                    const remaining = shuffled.filter(q => !selected.includes(q));
+                    selected.push(...remaining.slice(0, count - picked));
+                }
+            }
+
+            pick(db.simple, 16);
+            pick(db.medium, 3);
+            pick(db.hard, 1);
+
+            return shuffle(selected);
+        }
+
+        function startExam() {
+            const name = document.getElementById('student-id').value.trim() || "UNKNOWN";
+            document.getElementById('result-name').innerText = name;
+            
+            // 设置日期
+            const date = new Date();
+            document.getElementById('exam-date').innerText = `${date.getFullYear()}.${(date.getMonth()+1).toString().padStart(2,'0')}.${date.getDate().toString().padStart(2,'0')}`;
+
+            currentQuestions = drawQuestions();
+            renderQuestions();
+
+            // 切换页面
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('exam-screen').classList.remove('hidden');
+
+            // 计时器
+            startTime = Date.now();
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const min = String(Math.floor(elapsed / 60)).padStart(2, '0');
+                const sec = String(elapsed % 60).padStart(2, '0');
+                document.getElementById('timer').innerText = `${min}:${sec}`;
+            }, 1000);
+
+            window.scrollTo(0,0);
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+
+            currentQuestions.forEach((q, idx) => {
+                // 选项随机逻辑
+                let displayOptions = [...q.options];
+                // 1. "不知道"放最后
+                if (q.id === 1) {
+                    displayOptions = displayOptions.filter(o => o !== "不知道");
+                    shuffle(displayOptions);
+                    displayOptions.push("不知道");
+                } 
+                // 2. 纯数字排序
+                else if (displayOptions.every(o => !isNaN(parseFloat(o.replace(/[^0-9.]/g, ""))))) {
+                    displayOptions.sort((a, b) => parseFloat(a) - parseFloat(b));
+                } 
+                else {
+                    shuffle(displayOptions);
+                }
+
+                const card = document.createElement('div');
+                card.className = "glass-panel p-6 rounded-lg fade-in border border-white/5 relative overflow-hidden group";
+                
+                // 装饰：左侧金色细条
+                card.innerHTML = `
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-amber-600/30 group-hover:bg-amber-500 transition-colors"></div>
+                    
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="font-cinzel font-bold text-amber-500 text-2xl opacity-50 select-none">Q${(idx+1).toString().padStart(2, '0')}</span>
+                    </div>
+
+                    <p class="text-gray-100 text-lg mb-6 leading-relaxed font-medium">${q.text}</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${displayOptions.map((opt, i) => `
+                            <label class="option-label cursor-pointer flex items-center p-3 rounded-md bg-black/20">
+                                <input type="radio" name="q_${idx}" value="${opt.replace(/"/g, '&quot;')}" class="hidden">
+                                <div class="flex items-center w-full">
+                                    <div class="opt-circle w-6 h-6 rounded-full border border-gray-500 flex items-center justify-center mr-3 text-xs font-mono transition-colors">
+                                        ${String.fromCharCode(65+i)}
+                                    </div>
+                                    <span class="text-gray-300 text-sm md:text-base">${opt}</span>
+                                </div>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            
+            // 计算时间
+            const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+            const min = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+            const sec = String(elapsedSeconds % 60).padStart(2, '0');
+            const timeStr = `${min}:${sec}`;
+
+            // 计分
+            let score = 0;
+            currentQuestions.forEach((q, idx) => {
+                const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+                if (selected && selected.value === q.correct) {
+                    score += 5;
+                }
+            });
+
+            // 评级
+            let grade = 'F';
+            let comment = "";
+            if (score >= 100) { grade = 'S'; comment = "血统纯度极高，建议立即将其隔离观察，或是编入“王牌”专员组。"; }
+            else if (score >= 90) { grade = 'A'; comment = "优秀的混血种，狮心会和学生会都会争抢的精英。"; }
+            else if (score >= 60) { grade = 'B'; comment = "合格的执行部专员，能够胜任大部分屠龙任务。"; }
+            else if (score >= 40) { grade = 'C'; comment = "血统平庸，或许后勤部门更适合你。"; }
+            else if (score >= 20) { grade = 'D'; comment = "建议进行洗脑处理并送回人类社会。"; }
+            else if (score >= 6) { grade = 'E'; comment = "你的血统微薄得几乎无法察觉。"; }
+            else { grade = 'F'; comment = "毫无疑问的普通人类，或者...芬格尔的同类？"; }
+
+            // 渲染结果
+            document.getElementById('result-score').innerText = score;
+            document.getElementById('result-time').innerText = timeStr;
+            document.getElementById('result-grade').innerText = grade;
+            document.getElementById('result-comment').innerText = comment;
+            
+            // 评级颜色
+            const gradeEl = document.getElementById('result-grade');
+            if(grade === 'S' || grade === 'A') gradeEl.className = "font-cinzel text-6xl font-bold text-amber-500 drop-shadow-[0_0_15px_rgba(251,191,36,0.8)]";
+            else if (grade === 'F') gradeEl.className = "font-cinzel text-6xl font-bold text-gray-500";
+            else gradeEl.className = "font-cinzel text-6xl font-bold text-white";
+
+            document.getElementById('exam-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+        }
+
+        function downloadResult() {
+            const el = document.getElementById('result-card');
+            
+            html2canvas(el, {
+                backgroundColor: "#1a2e1a", // 与背景色一致
+                scale: 2,
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Cassell_Report_${document.getElementById('result-name').innerText}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            });
+        }
+
+        // Init
+        parseDatabase();
+
+    </script>
+</body>
+</html>
